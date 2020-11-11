@@ -1,4 +1,4 @@
-# Welcome to the `evolving` wiki !
+Welcome to the `evolving` wiki !
 
 ## API
 - Service
