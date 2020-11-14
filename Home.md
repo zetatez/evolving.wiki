@@ -1,13 +1,13 @@
 Welcome to the `evolving` wiki !
 
 ## API
-- Service
+- evolving.evolving.Service: start and stop THS client
     - isClientLoggedIn()
     - loginClient()
     - logoutClient()
     - reLoginClient()
 
-- Evolving
+- evolving.evolving.Evolving: trading module
     - isBrokerLoggedIn()
     - loginBroker()
     - logoutBroker()
@@ -47,7 +47,7 @@ Welcome to the `evolving` wiki !
     - liquidating()
     - entrustPortfolio(StockCodeAmountPriceList = [])
 
-- EvolvingSim
+- evolving.evolving.EvolvingSim: simulation trading module
     - getAccountInfo()
     - issuingEntrust(stockCode, amount, price = None, tradingAction = 'buy')
     - buy(stockCode, amount, price = None)
@@ -62,34 +62,74 @@ Welcome to the `evolving` wiki !
 
 
 ## Get start with `evolving`
+- evolving.evolving.Service
 ```python
 import evolving.evolving as evo
+import time
 from pprint import pprint as show
 
 s = evo.Service()
 e = evo.Evolving()
+es = evo.EvolvingSim()
+
 
 status = s.loginClient()
-print(status)
+show(status)
+time.sleep(1)
+
+status = s.isClientLoggedIn()
+show(status)
+time.sleep(1)
+
+status = s.logoutClient()
+show(status)
+time.sleep(1)
+
+status = s.isClientLoggedIn()
+show(status)
+time.sleep(1)
+
+status = s.reLoginClient()
+show(status)
+time.sleep(1)
+
+status = s.logoutClient()
+show(status)
+```
+
+
+- evolving.evolving.Evolving
+```python
+import evolving.evolving as evo
+import time
+from pprint import pprint as show
+
+s = evo.Service()
+e = evo.Evolving()
+es = evo.EvolvingSim()
+
+
+status = s.loginClient()
+show(status)
 
 e.keepInformed = True
 
 status = e.isBrokerLoggedIn()
-print(status)
+show(status)
 
 status = e.loginBroker()
-print(status)
+show(status)
 
 status = e.isBrokerLoggedIn()
-print(status)
+show(status)
 
 accountInfo = e.getAccountInfo()
 show(accountInfo)
 
-status = e.transfer(transferType = "bank2broker", amount = 1000)
+status = e.transfer(transferType = "broker2bank", amount = 1000)
 show(status)
 
-status = e.transfer(transferType = "broker2bank", amount = 1000)
+status = e.transfer(transferType = "bank2broker", amount = 1000)
 show(status)
 
 status = e.transfer_broker2bank(amount = 10000)
@@ -103,6 +143,7 @@ show(transferRecords)
 
 bids = e.getBids(stockCode = "600030")
 show(bids)
+
 bids = e.getBids(stockCode = "600030", assetType = 'stock')
 show(bids)
 
@@ -111,9 +152,9 @@ show(bids)
 bids = e.getBids(stockCode = "688055", assetType = 'sciTech')
 show(bids)
 
-bids = e.getBids(stockCode = "300750")
-show(bids)
 bids = e.getBids(stockCode = "300750", assetType = 'gem')
+show(bids)
+bids = e.getBids(stockCode = "300750")
 show(bids)
 
 status, contractNo = e.issuingEntrust(stockCode = '002241', amount = 100, price = 37.01, tradingAction = 'buy')
@@ -224,7 +265,7 @@ todayIPO = e.getTodayIPO()
 show(todayIPO)
 
 status = e.oneKeyIPO()
-print(status)
+show(status)
 
 status = e.revokeEntrust(revokeType = "allBuyAndSell", assetType = "stock", contractNo = None)
 show(status)
@@ -257,7 +298,7 @@ show(entrust)
 
 entrust = e.getEntrust(assetType = 'stock', dateRange = 'thisWeek', isRevocable = False)
 show(entrust)
-print(len(entrust.get('data')))
+show(len(entrust.get('data')))
 
 entrust = e.getEntrust(assetType = 'stock', dateRange = 'thisYear', isRevocable = False)
 show(entrust)
@@ -278,7 +319,6 @@ capitalDetails = e.getCapitalDetails(assetType = 'stock', dateRange = 'today')
 show(capitalDetails)
 
 res = e.getIPO(queryType = "entrust", dateRange = "today")
-show(res)
 
 res = e.getIPO(queryType = "allotmentNo", dateRange = "thisMonth")
 show(res)
@@ -292,9 +332,86 @@ show(status)
 StockCodeAmountPriceList = [['512290', '1000', '2.169'], ['512290', '1000', '2.171'], ['688050', '200', '225.01']]
 statusList = e.entrustPortfolio(StockCodeAmountPriceList)
 show(statusList)
-
 status = e.revokeAllEntrust()
 show(status)
 
-s.logoutClient()
+status = s.logoutClient()
+show(status)
 ```
+
+
+- evolving.evolving.EvolvingSim
+```python
+import evolving.evolving as evo
+import time
+from pprint import pprint as show
+
+s = evo.Service()
+e = evo.Evolving()
+es = evo.EvolvingSim()
+
+status = s.loginClient()
+show(status)
+time.sleep(3)
+
+simulationAccountInfo = es.getAccountInfo()
+show(simulationAccountInfo)
+
+status, cevosimractNo = es.issuingEntrust(stockCode = '002241', amount = 100, price = 37.01, tradingAction = 'buy')
+show(status)
+show(contractNo)
+status, cevosimractNo = es.issuingEntrust(stockCode = '600196', amount = 100, price = 60.01, tradingAction = 'buy')
+show(status)
+show(contractNo)
+status, cevosimractNo = es.issuingEntrust(stockCode = '600196', amount = 100, tradingAction = 'buy')
+show(status)
+show(contractNo)
+status, cevosimractNo = es.issuingEntrust(stockCode = '600196', amount = 100, price = 61.81, tradingAction = 'sell')
+show(status)
+show(contractNo)
+status, cevosimractNo = es.issuingEntrust(stockCode = '002241', amount = 200, price = 40.01, tradingAction = 'sell')
+show(status)
+show(contractNo)
+status, cevosimractNo = es.issuingEntrust(stockCode = '002241', amount = 200, tradingAction = 'sell')
+show(status)
+show(contractNo)
+res = es.revokeEntrust(revokeType = "allBuyAndSell", contractNo = None)
+show(res)
+res = es.revokeEntrust(revokeType = "allBuy", contractNo = None)
+show(res)
+res = es.revokeEntrust(revokeType = "allSell", contractNo = None)
+show(res)
+res = es.revokeEntrust(revokeType = "contractNo", contractNo = "1670247753")
+show(res)
+
+simulationHoldingShares = es.getHoldingShares()
+show(simulationHoldingShares)
+
+simulationEntrustment = es.getEntrust(dateRange = 'today', isRevocable = False)
+show(simulationEntrustment)
+
+simulationEntrustment = es.getEntrust(dateRange = 'today', isRevocable = True)
+show(simulationEntrustment)
+simulationClosedDeals = es.getClosedDeals(dateRange = 'today')
+show(simulationClosedDeals)
+
+simulationClosedDeals = es.getClosedDeals(dateRange = 'thisMonth')
+show(simulationClosedDeals)
+
+simulationCapitalDetails = es.getCapitalDetails(dateRange = 'today')
+show(simulationCapitalDetails)
+
+simulationCapitalDetails = es.getCapitalDetails(dateRange = 'thisMonth')
+show(simulationCapitalDetails)
+
+status = es.liquidating()
+show(status)
+
+StockCodeAmountPriceList = [['512290', '1000', '2.169'], ['512290', '1000', None]]
+res = es.entrustPortfolio(StockCodeAmountPriceList)
+show(res)
+
+status = s.logoutClient()
+show(status)
+```
+
